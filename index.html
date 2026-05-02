@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة QDU للاختبار التفاعلي - Digital Radiography</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+html,body{height:100%;width:100%;font-family:'Tajawal',sans-serif}
+body{background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:#2c3e50;min-height:100vh}
+body.dark{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);color:#e0e0e0}
+
+.top-controls{position:fixed;top:16px;left:16px;z-index:1000;display:flex;gap:8px}
+.ctrl-btn{width:42px;height:42px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .3s;box-shadow:0 4px 12px rgba(0,0,0,.15);background:#fff;color:#4a90e2}
+body.dark .ctrl-btn{background:#2c3e50;color:#f39c12}
+.ctrl-btn:hover{transform:scale(1.1)}
+
+.header{text-align:center;padding:40px 20px 24px}
+.platform-title{font-size:2.2rem;font-weight:900;display:inline-block;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.subject-name{font-size:1.1rem;font-weight:500;margin-top:10px;background:#fff;padding:12px 22px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.08);display:inline-block;color:#2c3e50}
+body.dark .subject-name{background:#2c3e50;color:#e0e0e0}
+
+.content{max-width:820px;margin:0 auto;padding:0 20px 40px}
+
+.quiz-card{background:#fff;border-radius:20px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.1)}
+body.dark .quiz-card{background:#2c3e50;box-shadow:0 8px 30px rgba(0,0,0,.3)}
+
+.progress-bar{width:100%;height:8px;border-radius:10px;background:#e0e0e0;overflow:hidden;margin-bottom:8px}
+body.dark .progress-bar{background:#1a1a2e}
+.progress-fill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);transition:width .5s}
+.counter{font-size:.9rem;color:#888;text-align:left;margin-bottom:20px}
+
+.q-en{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:600;direction:ltr;text-align:left;line-height:1.6;margin-bottom:10px}
+.q-ar{font-size:1rem;direction:rtl;text-align:right;background:linear-gradient(135deg,#e0f2fe,#dbeafe);color:#1e40af;border:1.5px solid #3b82f6;border-radius:12px;padding:12px 16px;margin-bottom:20px}
+body.dark .q-ar{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#dbeafe;border-color:#60a5fa}
+
+.options{display:flex;flex-direction:column;gap:12px}
+.opt-btn{font-family:'Poppins',sans-serif;padding:15px 20px;border:1.5px solid transparent;border-radius:13px;cursor:pointer;font-size:.98rem;text-align:left;direction:ltr;font-weight:500;transition:all .25s;background:#f8f9fa;color:#2c3e50}
+body.dark .opt-btn{background:#1a1a2e;color:#e0e0e0}
+.opt-btn:hover:not(:disabled){transform:translateX(6px);border-color:#667eea;background:#f0f0ff}
+body.dark .opt-btn:hover:not(:disabled){background:#0d0d1a}
+.opt-btn.correct{background:linear-gradient(135deg,#10b981,#34d399);color:#fff;border-color:#10b981;box-shadow:0 0 20px rgba(16,185,129,.5);animation:pulse .4s ease-out}
+.opt-btn.incorrect{background:linear-gradient(135deg,#ef4444,#f87171);color:#fff;border-color:#ef4444;animation:shake .5s ease-out}
+.opt-btn:disabled{cursor:not-allowed}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+.feedback{margin-top:16px;padding:16px;border-radius:13px;font-size:.95rem;line-height:1.6;direction:rtl;text-align:right;background:linear-gradient(135deg,#fef3c7,#fde68a);border:1.5px solid #f59e0b;color:#92400e;animation:slideDown .3s ease-out}
+body.dark .feedback{background:linear-gradient(135deg,#78350f,#92400e);color:#fef3c7;border-color:#fbbf24}
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+.next-btn{margin-top:18px;padding:13px 36px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:11px;font-size:1rem;font-weight:600;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .3s}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(102,126,234,.4)}
+
+/* Results */
+.results-wrap{text-align:center;padding:20px 0}
+.score-circle{width:160px;height:160px;border-radius:50%;margin:0 auto 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:10px solid}
+.score-pct{font-size:2.8rem;font-weight:900;line-height:1}
+.score-lbl{font-size:.8rem;color:#888;margin-top:4px}
+.badge{display:inline-block;padding:10px 28px;border-radius:99px;font-size:1.1rem;font-weight:700;margin:14px 0;font-family:'Tajawal',sans-serif}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.stat-card{padding:20px 14px;border-radius:16px;text-align:center;border:1.5px solid}
+.stat-val{font-size:2.4rem;font-weight:900;line-height:1}
+.stat-lbl{font-size:.88rem;margin-top:4px;font-family:'Tajawal',sans-serif}
+.result-msg{font-size:1.1rem;font-weight:600;margin:12px 0;font-family:'Tajawal',sans-serif;color:var(--msg-color)}
+.act-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+.act-btn{padding:13px 28px;border-radius:11px;font-size:.95rem;font-weight:600;cursor:pointer;font-family:'Tajawal',sans-serif;transition:all .3s}
+.act-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.primary-btn{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none}
+.secondary-btn{background:transparent;border:2px solid #667eea;color:#667eea}
+.errors-btn{background:transparent;border:2px solid #ef4444;color:#ef4444}
+
+/* Review */
+.review-section{margin-top:28px;direction:ltr;text-align:left}
+.review-item{background:#f8f9fa;border-radius:13px;border-left:4px solid #ef4444;padding:18px;margin-bottom:14px}
+body.dark .review-item{background:#1a1a2e}
+.review-q{font-family:'Poppins',sans-serif;font-size:.98rem;font-weight:600;margin-bottom:10px}
+.review-user{color:#dc2626;font-size:.88rem;margin:4px 0}
+.review-correct{color:#059669;font-size:.88rem;margin:4px 0}
+.review-exp{direction:rtl;text-align:right;font-size:.85rem;color:#888;background:#fff;padding:8px 12px;border-radius:9px;margin-top:8px;line-height:1.6}
+body.dark .review-exp{background:#2c3e50}
+
+@media(max-width:600px){
+  .platform-title{font-size:1.5rem}
+  .subject-name{font-size:.9rem;padding:10px 16px}
+  .quiz-card{padding:18px}
+  .q-en{font-size:.95rem}
+  .opt-btn{padding:12px 15px;font-size:.88rem}
+  .stats-grid{grid-template-columns:1fr}
+  .act-btns{flex-direction:column}
+  .act-btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="top-controls">
+  <button class="ctrl-btn" id="themeBtn" title="تبديل الوضع">☀️</button>
+  <button class="ctrl-btn" id="fsBtn" title="ملء الشاشة">⛶</button>
+</div>
+
+<div class="header">
+  <div class="platform-title">منصة QDU للاختبار التفاعلي</div>
+  <br>
+  <div class="subject-name">Digital Radiography — مادة الأشعة الرقمية</div>
+</div>
+
+<div class="content">
+  <div id="quiz-view"></div>
+  <div id="results-view" style="display:none"></div>
+</div>
+
+<script>
+const questions=[
+{q:"1. What is the main difference between digital radiography and conventional radiography?",ar:"شو الفرق الرئيسي بين الأشعة الرقمية والتقليدية؟",opts:["A. Use of higher kVp","B. Use of film","C. Use of digital detectors","D. Use of grids","E. Use of cassette only"],correct:2,exp:"الأشعة الرقمية تستخدم كاشفات رقمية (digital detectors) بدل الفيلم التقليدي، وهذا هو الفرق الأساسي بينهم."},
+{q:"2. Digital radiography primarily converts X-ray energy into:",ar:"الأشعة الرقمية بشكل أساسي تحول طاقة الأشعة السينية إلى شنو؟",opts:["A. Heat","B. Sound","C. Digital signal","D. Light only","E. Mechanical energy"],correct:2,exp:"الجهاز يحول طاقة الأشعة السينية مباشرة إلى إشارة رقمية (digital signal) تظهر على الشاشة."},
+{q:"3. Which of the following is an advantage of digital radiography?",ar:"من المزايا التالية، أيها ميزة للأشعة الرقمية؟",opts:["A. Increased processing time","B. Need for darkroom","C. Immediate image preview","D. Higher radiation dose","E. Film wastage"],correct:2,exp:"من أهم مزايا الأشعة الرقمية هي إمكانية مشاهدة الصورة فوراً (immediate image preview) بدون انتظار."},
+{q:"4. CR stands for:",ar:"اختصار CR يعني شنو؟",opts:["A. Computed Radiology","B. Computerized Radiation","C. Computed Radiography","D. Control Radiography","E. Central Radiology"],correct:2,exp:"CR تعني Computed Radiography، وهي نظام الأشعة المحوسبة اللي تستخدم صفيحة تخزين."},
+{q:"5. In computed radiography, the image is stored in:",ar:"في الأشعة المحوسبة (CR)، الصورة تنخزن وين؟",opts:["A. Film","B. CCD sensor","C. Imaging Plate (IP)","D. Grid","E. Collimator"],correct:2,exp:"الصورة تنخزن في صفيحة التصوير (Imaging Plate - IP)، وهي عنصر أساسي في نظام CR."},
+{q:"6. The main principle of CR is:",ar:"المبدأ الأساسي لنظام CR هو شنو؟",opts:["A. Thermionic emission","B. Photostimulable luminescence (PSL)","C. Photoelectric effect","D. Compton scattering","E. Fluorescence only"],correct:1,exp:"CR تعتمد على ظاهرة التألق الضوئي المحفّز (Photostimulable Luminescence - PSL)، الطاقة تنخزن بالصفيحة وتنبعث بالليزر."},
+{q:"7. Which system produces image directly without cassette?",ar:"أي نظام ينتج صورة مباشرة بدون كاسيت؟",opts:["A. CR","B. DR","C. Film screen","D. CT","E. Fluoroscopy"],correct:1,exp:"DR (Digital Radiography) تنتج الصورة مباشرة بدون كاسيت، بينما CR تحتاج صفيحة."},
+{q:"8. DR stands for:",ar:"اختصار DR يعني شنو؟",opts:["A. Digital Radiography","B. Direct Radiology","C. Dynamic Radiography","D. Digital Recording","E. Direct Resolution"],correct:0,exp:"DR تعني Digital Radiography، وهي الأشعة الرقمية المباشرة اللي تنتج صورة فوراً."},
+{q:"9. A radiograph shows high noise and poor visibility of low-contrast lesions despite correct kVp. The best correction is:",ar:"صورة أشعة فيها ضوضاء عالية وما تظهر الآفات ذات التباين المنخفض رغم صحة الـ kVp. شو الحل؟",opts:["A. Increase kVp","B. Decrease mAs","C. Increase mAs","D. Increase OID","E. Decrease SID"],correct:2,exp:"زيادة الـ mAs تزيد عدد الفوتونات وتقلل الضوضاء (noise)، مما يحسن وضوح الآفات منخفضة التباين."},
+{q:"10. Increasing kVp while keeping mAs constant will most likely:",ar:"زيادة الـ kVp مع ثبات الـ mAs شنو يصير بالغالب؟",opts:["A. Increase contrast and decrease noise","B. Decrease contrast and increase scatter","C. Increase resolution","D. Decrease magnification","E. Increase geometric blur"],correct:1,exp:"زيادة الـ kVp تزيد الأشعة المتشتتة (scatter) وتقلل التباين (contrast) لأنها تزيد اختراق الأشعة."},
+{q:"11. A small focal spot improves image quality by:",ar:"البؤرة الصغيرة (small focal spot) تحسن جودة الصورة كيف؟",opts:["A. Reducing noise","B. Increasing contrast","C. Reducing geometric unsharpness","D. Increasing exposure","E. Reducing scatter"],correct:2,exp:"البؤرة الصغيرة تقلل عدم الحدة الهندسية (geometric unsharpness)، مما يحسن حدة الصورة ودقتها."},
+{q:"12. A radiograph shows magnification and blur. The main cause is:",ar:"صورة أشعة فيها تكبير وضبابية. السبب الرئيسي شو؟",opts:["A. High kVp","B. Low mAs","C. Large OID","D. Small SID","E. Grid ratio"],correct:2,exp:"زيادة المسافة بين الجسم والكاشف (OID كبيرة) هي السبب الرئيسي للتكبير والضبابية في الصورة."},
+{q:"13. Magnification mammography requires:",ar:"تصوير الثدي بالتكبير (magnification mammography) يحتاج شنو؟",opts:["A. Large focal spot","B. Small focal spot","C. High kVp","D. No grid"],correct:1,exp:"تصوير الثدي بالتكبير يحتاج بؤرة صغيرة جداً (small focal spot) للحصول على صورة واضحة بالتكبير."},
+{q:"14. Increasing SID in mammography will:",ar:"زيادة المسافة SID في تصوير الثدي شنو تسوي؟",opts:["A. Increase magnification","B. Reduce magnification","C. Increase blur","D. Reduce contrast"],correct:1,exp:"زيادة مسافة المصدر للكاشف (SID) تقلل التكبير (magnification) لأنها تبعد المصدر عن الجسم."},
+{q:"15. The best method to reduce motion blur is:",ar:"أفضل طريقة لتقليل الضبابية بسبب الحركة شو هي؟",opts:["A. Increase time","B. Reduce exposure time","C. Increase kVp","D. Decrease mA"],correct:1,exp:"تقليل وقت التعرض (exposure time) هو أفضل طريقة لتقليل الضبابية الناتجة عن حركة المريض."},
+{q:"16. Increasing SID while keeping OID constant will:",ar:"زيادة SID مع ثبات OID شنو تسوي؟",opts:["A. Increase magnification","B. Reduce magnification and blur","C. Increase noise","D. Reduce contrast","E. Increase distortion"],correct:1,exp:"زيادة SID مع ثبات OID تقلل التكبير وعدم الحدة معاً، وتحسن جودة الصورة."},
+{q:"17. The dominant factor affecting contrast in radiography is:",ar:"العامل الأساسي المؤثر على التباين (contrast) في الأشعة هو شنو؟",opts:["A. mAs","B. kVp","C. SID","D. OID","E. Pixel size"],correct:1,exp:"الـ kVp هو العامل الأساسي المؤثر على التباين، لأنه يتحكم بطاقة الأشعة وبالتالي بمقدار الامتصاص والتشتت."},
+{q:"18. A grid with higher ratio improves contrast but also:",ar:"الشبكة ذات النسبة العالية تحسن التباين لكنها أيضاً شنو؟",opts:["A. Reduces exposure","B. Increases patient dose","C. Reduces noise","D. Increases resolution","E. Decreases SID"],correct:1,exp:"الشبكة ذات النسبة العالية تتطلب جرعة إضافية للمريض (patient dose) للحصول على كثافة صورة كافية."},
+{q:"19. If exposure is reduced too much in digital imaging, the image will appear acceptable but:",ar:"لو قللنا التعرض كثير في التصوير الرقمي، الصورة تبدو مقبولة لكن شنو يصير؟",opts:["A. Contrast increases","B. Noise increases","C. Resolution increases","D. Magnification decreases","E. Distortion increases"],correct:1,exp:"الميزة والعيب في التصوير الرقمي هو أن الصورة تبدو مقبولة حتى مع تعرض منخفض، لكن الضوضاء (noise) تزداد."},
+{q:"20. Dose creep occurs because of:",ar:"ظاهرة 'زحف الجرعة' (dose creep) تصير بسبب شنو؟",opts:["A. Narrow dynamic range","B. Wide dynamic range","C. Low kVp","D. High noise","E. Low resolution"],correct:1,exp:"النطاق الديناميكي الواسع (wide dynamic range) في التصوير الرقمي يجعل الصور تبدو مقبولة حتى مع جرعات عالية."},
+{q:"21. Increasing pixel size leads to:",ar:"زيادة حجم البكسل تؤدي إلى شنو؟",opts:["A. Better spatial resolution","B. Lower spatial resolution but improved SNR","C. Higher contrast","D. Increased magnification","E. Lower dose always"],correct:1,exp:"البكسل الكبير يقلل الدقة المكانية (spatial resolution) لكنه يحسن نسبة الإشارة للضوضاء (SNR)."},
+{q:"22. The main cause of quantum mottle is:",ar:"السبب الرئيسي لظاهرة البقع الكمية (quantum mottle) هو شنو؟",opts:["A. Motion","B. Insufficient photon number","C. Large focal spot","D. High kVp","E. Grid cutoff"],correct:1,exp:"البقع الكمية تحصل بسبب قلة عدد الفوتونات (insufficient photon number) الواصلة للكاشف."},
+{q:"23. A radiograph has good contrast but poor detail. The problem is:",ar:"صورة أشعة فيها تباين جيد لكن تفاصيل ضعيفة. المشكلة شو؟",opts:["A. High noise","B. Poor spatial resolution","C. High kVp","D. Low SID","E. High filtration"],correct:1,exp:"ضعف الدقة المكانية (spatial resolution) يجعل التفاصيل الدقيقة غير واضحة رغم وجود تباين جيد."},
+{q:"24. Increasing matrix size while keeping FOV constant will:",ar:"زيادة حجم المصفوفة (matrix size) مع ثبات FOV شنو يسوي؟",opts:["A. Decrease resolution","B. Increase pixel size","C. Increase resolution","D. Increase noise only","E. Reduce contrast"],correct:2,exp:"زيادة المصفوفة مع ثبات FOV تعني بكسلات أصغر وبالتالي دقة أعلى (better resolution)."},
+{q:"25. Geometric distortion occurs mainly due to:",ar:"التشويه الهندسي (geometric distortion) يحصل بشكل رئيسي بسبب شنو؟",opts:["A. High mAs","B. Beam misalignment","C. Low kVp","D. High frequency","E. Filtration"],correct:1,exp:"عدم محاذاة الشعاع (beam misalignment) هو السبب الرئيسي للتشويه الهندسي في صور الأشعة."},
+{q:"26. Increasing OID while maintaining SID constant results in:",ar:"زيادة OID مع ثبات SID تؤدي إلى شنو؟",opts:["A. Less magnification","B. More magnification and blur","C. Less blur","D. Better contrast","E. Less noise"],correct:1,exp:"زيادة OID تبعد الجسم عن الكاشف، مما يزيد التكبير والضبابية معاً."},
+{q:"27. Which factor has NO direct effect on spatial resolution?",ar:"أي عامل ليس له تأثير مباشر على الدقة المكانية؟",opts:["A. Focal spot size","B. Pixel size","C. Motion","D. kVp","E. SID"],correct:3,exp:"الـ kVp لا يؤثر مباشرة على الدقة المكانية، بينما البؤرة والبكسل والحركة والـ SID كلها تؤثر عليها."},
+{q:"28. The relationship between SNR and exposure is:",ar:"العلاقة بين نسبة الإشارة للضوضاء (SNR) والتعرض هي شو؟",opts:["A. Inverse","B. Direct","C. No relation","D. Random","E. Logarithmic inverse"],correct:1,exp:"العلاقة طردية (direct)، كلما زاد التعرض زادت الفوتونات وتحسنت نسبة الإشارة للضوضاء."},
+{q:"29. Scatter radiation mainly reduces:",ar:"الأشعة المتشتتة (scatter radiation) بشكل رئيسي تقلل شنو؟",opts:["A. Resolution","B. Contrast","C. Noise","D. Exposure","E. Magnification"],correct:1,exp:"الأشعة المتشتتة تقلل التباين (contrast) لأنها تضيف إشارة خلفية غير مفيدة على الكاشف."},
+{q:"30. Beam collimation improves image quality by:",ar:"تضييق الحزمة (beam collimation) يحسن جودة الصورة كيف؟",opts:["A. Increasing noise","B. Reducing scatter","C. Increasing exposure","D. Increasing blur","E. Increasing magnification"],correct:1,exp:"تضييق الحزمة يقلل حجم الجسم المعرض للأشعة وبالتالي يقلل التشتت (scatter) ويحسن التباين."},
+{q:"31. A radiograph appears too gray (low contrast). Likely cause:",ar:"صورة الأشعة تبدو رمادية جداً (تباين منخفض). الأرجح السبب شو؟",opts:["A. Low kVp","B. High kVp","C. Low mAs","D. Small focal spot","E. Low SID"],correct:1,exp:"الـ kVp العالي يزيد اختراق الأشعة ويقلل التباين، مما يجعل الصورة تبدو رمادية موحدة بدون تمييز."},
+{q:"32. Increasing kVp reduces contrast because it increases:",ar:"زيادة الـ kVp تقلل التباين لأنها تزيد شنو؟",opts:["A. Photoelectric effect","B. Coherent scatter","C. Compton scatter","D. Absorption","E. Resolution"],correct:2,exp:"الـ kVp العالي يزيد التشتت الكومبتوني (Compton scatter) الذي يقلل التباين في الصورة."},
+{q:"33. A radiograph with high noise but correct density suggests:",ar:"صورة أشعة فيها ضوضاء عالية لكن الكثافة صحيحة تعني شنو؟",opts:["A. High kVp","B. Low exposure","C. High exposure","D. Large focal spot","E. High filtration"],correct:1,exp:"الضوضاء العالية مع الكثافة الصحيحة تشير لتعرض منخفض (low exposure)، الكاشف الرقمي يعوض بمعالجة الصورة."},
+{q:"34. The most effective way to improve contrast resolution is:",ar:"أكثر طريقة فعالة لتحسين دقة التباين هي شنو؟",opts:["A. Increase kVp","B. Reduce scatter","C. Increase SID","D. Increase OID","E. Increase pixel size"],correct:1,exp:"تقليل التشتت (reduce scatter) هو أفضل طريقة لتحسين دقة التباين، ويتم ذلك بالشبكة والتضييق."},
+{q:"35. Increasing filtration leads to:",ar:"زيادة الفلترة تؤدي إلى شنو؟",opts:["A. Higher contrast","B. Lower patient skin dose","C. Increased noise always","D. Increased magnification","E. Higher resolution"],correct:1,exp:"الفلترة تزيل الأشعة منخفضة الطاقة التي لا تساهم في الصورة، مما يقلل جرعة الجلد (skin dose)."},
+{q:"36. The main source of scatter in mammography is:",ar:"المصدر الرئيسي للتشتت في تصوير الثدي هو شنو؟",opts:["A. Tube","B. Patient tissue","C. Detector","D. Filter"],correct:1,exp:"نسيج الثدي نفسه (patient tissue) هو المصدر الرئيسي للأشعة المتشتتة في تصوير الثدي."},
+{q:"37. What is the main function of the line compensator?",ar:"الوظيفة الرئيسية لمعوض الخط (line compensator) هي شنو؟",opts:["A. Increase tube current","B. Focus the electron beam","C. Adjust incoming voltage to a stable level","D. Control exposure time"],correct:2,exp:"معوض الخط يثبت الجهد الداخل للجهاز (incoming voltage) عند مستوى ثابت، لضمان ثبات جودة الأشعة."},
+{q:"38. What does kVp primarily affect in X-ray production?",ar:"الـ kVp بشكل رئيسي يؤثر على شنو في إنتاج الأشعة؟",opts:["A. Quantity of X-rays","B. Quality (energy) of X-rays","C. Exposure time","D. Patient positioning"],correct:1,exp:"الـ kVp يتحكم بجودة الأشعة (quality/energy)، أي بطاقة الفوتونات المنتجة وقدرتها على الاختراق."},
+{q:"39. What is the purpose of Automatic Exposure Control (AEC)?",ar:"الغرض من التحكم التلقائي في التعرض (AEC) هو شنو؟",opts:["A. To increase kVp automatically","B. To reduce patient motion","C. To stabilize incoming voltage","D. To terminate exposure when sufficient radiation reaches the receptor"],correct:3,exp:"الـ AEC يوقف التعرض تلقائياً لما يصل الكاشف على كمية كافية من الأشعة، مما يضمن ثبات جودة الصورة."},
+{q:"40. Which X-ray system provides real-time continuous imaging?",ar:"أي نظام أشعة يوفر تصوير مستمر في الوقت الفعلي؟",opts:["A. Mammography system","B. Fluoroscopy system","C. Dental system","D. DEXA scanner"],correct:1,exp:"الفلوروسكوبي (Fluoroscopy) هو الجهاز الوحيد اللي يوفر تصوير مستمر ومباشر في الوقت الفعلي."},
+{q:"41. What is the relationship between exposure time and patient motion artifacts?",ar:"شو العلاقة بين وقت التعرض وبقع الحركة في الصورة؟",opts:["A. Longer exposure reduces motion artifacts","B. Shorter exposure reduces motion artifacts","C. Exposure time has no effect","D. Motion artifacts depend only on kVp"],correct:1,exp:"وقت التعرض الأقصر يقلل احتمالية التقاط الحركة في الصورة، مما يقلل البقع الناتجة عن الحركة."},
+{q:"42. CT number is measured in:",ar:"رقم الـ CT (CT number) يقاس بوحدة شنو؟",opts:["A. Db","B. HU","C. Gy","D. mA"],correct:1,exp:"رقم CT يقاس بوحدة هاونسفيلد (Hounsfield Units - HU)، سميت باسم مخترع الـ CT."},
+{q:"43. What is the Water CT number?",ar:"رقم CT للماء شو هو؟",opts:["A. -1000","B. 0","C. +1000","D. 100"],correct:1,exp:"رقم CT للماء هو صفر (0 HU)، وهو المرجع الأساسي لقياس باقي المواد."},
+{q:"44. Bone CT number is approximately:",ar:"رقم CT للعظم تقريباً شو هو؟",opts:["A. -1000","B. 0","C. +1000","D. 50"],correct:2,exp:"العظم القشري له رقم CT قريب من +1000 HU بسبب كثافته العالية."},
+{q:"45. OPG mainly shows which of the following?",ar:"التصوير البانورامي (OPG) بشكل رئيسي يوضح شنو؟",opts:["A. Single tooth","B. Entire jaw","C. Brain","D. Chest"],correct:1,exp:"الـ OPG (Orthopantomogram) يصور الفك بأكمله بصورة واحدة بانورامية تشمل كل الأسنان والفك."},
+{q:"46. The best method to reduce motion blur is:",ar:"أفضل طريقة لتقليل الضبابية بسبب الحركة هي شنو؟",opts:["A. Increase exposure time","B. Increase mA and decrease time","C. Decrease mAs","D. Increase SID","E. Decrease kVp"],correct:1,exp:"زيادة mA مع تقليل الوقت يحافظ على كمية الأشعة الكافية مع تقليل وقت التعرض، مما يقلل تأثير الحركة."},
+{q:"47. A radiograph shows high noise and poor visibility of low-contrast lesions despite correct kVp. The best correction is:",ar:"صورة فيها ضوضاء عالية وآفات التباين المنخفض ما تبان رغم صحة الـ kVp. الأفضل شو؟",opts:["A. Increase kVp","B. Decrease mAs","C. Increase mAs","D. Increase OID","E. Decrease SID"],correct:2,exp:"زيادة mAs تزيد الفوتونات الواصلة للكاشف وتقلل الضوضاء الكمية، مما يحسن رؤية الآفات."},
+{q:"48. Increasing kVp while keeping mAs constant will most likely:",ar:"زيادة الـ kVp مع ثبات الـ mAs بالغالب تسوي شنو؟",opts:["A. Increase contrast and decrease noise","B. Decrease contrast and increase scatter","C. Increase resolution","D. Decrease magnification","E. Increase geometric blur"],correct:1,exp:"زيادة الـ kVp تزيد التشتت الكومبتوني وتقلل التباين، لأن الأشعة عالية الطاقة تمر بدون امتصاص."},
+{q:"49. A small focal spot improves image quality by:",ar:"البؤرة الصغيرة تحسن جودة الصورة عن طريق شنو؟",opts:["A. Reducing noise","B. Increasing contrast","C. Reducing geometric unsharpness","D. Increasing exposure","E. Reducing scatter"],correct:2,exp:"البؤرة الصغيرة تجعل مصدر الأشعة أصغر وبالتالي تقلل عدم الحدة الهندسية (geometric unsharpness)."},
+{q:"50. A radiograph shows magnification and blur. The main cause is:",ar:"صورة فيها تكبير وضبابية. السبب الرئيسي هو شنو؟",opts:["A. High kVp","B. Low mAs","C. Large OID","D. Small SID","E. Grid ratio"],correct:2,exp:"OID الكبيرة (المسافة بين الجسم والكاشف) هي السبب الرئيسي للتكبير والضبابية في صور الأشعة."}
+];
+
+let currentQ=0,score=0,userAnswers=[],errorMode=false,errorQuestions=[],isDark=false;
+
+function renderQuiz(qList){
+  const q=qList[currentQ];
+  const total=qList.length;
+  const pct=((currentQ+1)/total)*100;
+  document.getElementById('quiz-view').innerHTML=`
+    <div class="quiz-card">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="counter">السؤال ${currentQ+1} من ${total}</div>
+      <div class="q-en">${q.q}</div>
+      <div class="q-ar">${q.ar}</div>
+      <div class="options" id="opts">
+        ${q.opts.map((o,i)=>`<button class="opt-btn" onclick="selectAns(${i},this)">${o}</button>`).join('')}
+      </div>
+      <div id="fb"></div>
+    </div>`;
+}
+
+function selectAns(idx,btn){
+  const qList=errorMode?errorQuestions:questions;
+  const q=qList[currentQ];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt-btn')[q.correct].classList.add('correct');
+  const isCorrect=idx===q.correct;
+  if(!isCorrect){
+    btn.classList.add('incorrect');
+    document.getElementById('fb').innerHTML=`<div class="feedback">${q.exp}</div><button class="next-btn" onclick="nextQ()">التالي ←</button>`;
+  } else {
+    if(!errorMode) score++;
+    setTimeout(nextQ,700);
+  }
+  userAnswers.push({q:q.q,userOpt:q.opts[idx],correctOpt:q.opts[q.correct],isCorrect,exp:q.exp});
+}
+
+function nextQ(){
+  const qList=errorMode?errorQuestions:questions;
+  currentQ++;
+  if(currentQ<qList.length) renderQuiz(qList);
+  else showResults();
+}
+
+function showResults(){
+  document.getElementById('quiz-view').style.display='none';
+  const rv=document.getElementById('results-view');
+  rv.style.display='block';
+  const total=errorMode?errorQuestions.length:questions.length;
+  const correct=userAnswers.filter(a=>a.isCorrect).length;
+  const wrong=total-correct;
+  const pct=Math.round((correct/total)*100);
+  let color,badgeText,msg;
+  if(pct<50){color='#ef4444';badgeText='راسب';msg='حاول مرة ثانية، الدراسة تحتاج صبر! 💪';}
+  else if(pct<90){color='#10b981';badgeText='ناجح';msg='أحسنت! واصل الجهد. 👏';}
+  else{color='#f59e0b';badgeText='متفوق';msg='ممتاز! أداء رائع جداً. 🌟';}
+  const wrongList=userAnswers.filter(a=>!a.isCorrect);
+  rv.innerHTML=`
+    <div class="quiz-card results-wrap">
+      <h2 style="font-family:'Tajawal',sans-serif;font-size:1.6rem;margin-bottom:16px">النتيجة النهائية</h2>
+      <div class="score-circle" style="border-color:${color};color:${color}">
+        <div class="score-pct">${pct}%</div>
+        <div class="score-lbl">النسبة</div>
+      </div>
+      <div class="badge" style="background:${color}22;color:${color};border:1.5px solid ${color}">${badgeText}</div>
+      <div class="stats-grid">
+        <div class="stat-card" style="border-color:#10b981;background:#d1fae522">
+          <div class="stat-val" style="color:#10b981">${correct}</div>
+          <div class="stat-lbl" style="color:#059669">إجابات صحيحة ✅</div>
+        </div>
+        <div class="stat-card" style="border-color:#ef4444;background:#fee2e222">
+          <div class="stat-val" style="color:#ef4444">${wrong}</div>
+          <div class="stat-lbl" style="color:#dc2626">إجابات خاطئة ❌</div>
+        </div>
+        <div class="stat-card" style="border-color:#667eea;background:#e0e7ff22">
+          <div class="stat-val" style="color:#667eea">${total}</div>
+          <div class="stat-lbl" style="color:#4338ca">مجموع الأسئلة 📊</div>
+        </div>
+      </div>
+      <p style="font-family:'Tajawal',sans-serif;font-size:1rem;color:#888;direction:rtl">${msg}</p>
+      <div class="act-btns">
+        <button class="act-btn primary-btn" onclick="retakeAll()">إعادة الاختبار كاملاً</button>
+        ${wrongList.length>0?`<button class="act-btn errors-btn" onclick="retakeErrors()">اختبر الأخطاء فقط (${wrongList.length})</button>`:''}
+        <button class="act-btn secondary-btn" onclick="toggleReview()">مراجعة الأخطاء</button>
+      </div>
+      <div id="review-area" style="display:none" class="review-section">
+        ${wrongList.length===0?'<p style="text-align:center;color:#888;padding:1rem">ما عندك أخطاء! 🎉</p>':
+          wrongList.map(a=>`
+            <div class="review-item">
+              <div class="review-q">${a.q}</div>
+              <div class="review-user">❌ إجابتك: ${a.userOpt}</div>
+              <div class="review-correct">✅ الصحيح: ${a.correctOpt}</div>
+              <div class="review-exp">${a.exp}</div>
+            </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function toggleReview(){
+  const r=document.getElementById('review-area');
+  r.style.display=r.style.display==='none'?'block':'none';
+}
+
+function retakeAll(){
+  currentQ=0;score=0;userAnswers=[];errorMode=false;errorQuestions=[];
+  document.getElementById('results-view').style.display='none';
+  document.getElementById('quiz-view').style.display='block';
+  renderQuiz(questions);
+}
+
+function retakeErrors(){
+  const wrongOrig=questions.filter(q=>{
+    const ua=userAnswers.find(a=>a.q===q.q);
+    return ua&&!ua.isCorrect;
+  });
+  errorQuestions=wrongOrig;
+  currentQ=0;userAnswers=[];errorMode=true;
+  document.getElementById('results-view').style.display='none';
+  document.getElementById('quiz-view').style.display='block';
+  renderQuiz(errorQuestions);
+}
+
+document.getElementById('themeBtn').addEventListener('click',()=>{
+  isDark=!isDark;
+  document.body.classList.toggle('dark',isDark);
+  document.getElementById('themeBtn').textContent=isDark?'🌙':'☀️';
+});
+document.getElementById('fsBtn').addEventListener('click',()=>{
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+});
+
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&['c','x','a','u','s'].includes(e.key.toLowerCase())) e.preventDefault();
+});
+
+renderQuiz(questions);
+</script>
+</body>
+</html>
